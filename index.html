@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Hey Muzz, will you be my Valentine? 💘</title>
+
+  <style>
+    :root { --bg1:#ffdde1; --bg2:#ee9ca7; }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at top, var(--bg1), var(--bg2));
+      overflow: hidden;
+    }
+
+    .card {
+      width: min(560px, 92vw);
+      background: rgba(255,255,255,0.95);
+      border-radius: 24px;
+      padding: 28px 22px;
+      box-shadow: 0 18px 60px rgba(0,0,0,0.15);
+      text-align: center;
+      position: relative;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(22px, 4.5vw, 34px);
+    }
+
+    p {
+      margin: 0 0 18px;
+      opacity: 0.85;
+    }
+
+    .hearts {
+      font-size: 22px;
+      letter-spacing: 6px;
+      margin-bottom: 10px;
+      user-select: none;
+    }
+
+    .stage {
+      position: relative;
+      height: 180px;
+      margin-top: 12px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.55);
+      overflow: hidden;
+      border: 1px solid rgba(0,0,0,0.06);
+    }
+
+    .btn {
+      border: 0;
+      padding: 14px 20px;
+      border-radius: 999px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .08s ease;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    #yesBtn {
+      background: #22c55e;
+      color: white;
+      box-shadow: 0 10px 24px rgba(34,197,94,.35);
+    }
+
+    #noBtn {
+      background: #ef4444;
+      color: white;
+      box-shadow: 0 10px 24px rgba(239,68,68,.28);
+      position: absolute;
+    }
+
+    .btnRow {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .result {
+      display: none;
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 16px;
+      background: rgba(34,197,94,0.12);
+      border: 1px solid rgba(34,197,94,0.25);
+    }
+
+    .result video {
+      width: min(260px, 70vw);
+      border-radius: 18px;
+      margin-top: 12px;
+      box-shadow: 0 14px 40px rgba(0,0,0,0.18);
+    }
+
+    .floating {
+      position: absolute;
+      opacity: 0.6;
+      animation: floatUp 7s linear infinite;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    @keyframes floatUp {
+      from { transform: translateY(40px); opacity: 0; }
+      20% { opacity: 0.6; }
+      to { transform: translateY(-260px); opacity: 0; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="card">
+    <div class="hearts">💖 💘 💞 💗</div>
+
+    <h1>Hey Muzz, will you be my Valentine? 💌</h1>
+
+    <div class="stage" id="stage">
+      <button class="btn" id="noBtn">No 😅</button>
+    </div>
+
+    <div class="btnRow">
+      <button class="btn" id="yesBtn">Yes 💍</button>
+    </div>
+
+    <div class="result" id="result">
+      <h2>Congrats 🎉</h2>
+      <div>You are my Valentine 💖</div>
+
+      <!-- Replace cute-video.mp4 with your own video file -->
+      <video autoplay loop muted playsinline>
+        <source src="cute-video.mp4" type="video/mp4">
+        Your browser does not support the video tag.
+      </video>
+    </div>
+  </div>
+
+  <script>
+    const stage  = document.getElementById("stage");
+    const noBtn  = document.getElementById("noBtn");
+    const yesBtn = document.getElementById("yesBtn");
+    const result = document.getElementById("result");
+
+    function placeNoInitial() {
+      const rect = stage.getBoundingClientRect();
+      noBtn.style.left = (rect.width * 0.6) + "px";
+      noBtn.style.top  = (rect.height * 0.55) + "px";
+      keepInside();
+    }
+
+    function keepInside(pad = 12) {
+      const rect = stage.getBoundingClientRect();
+      const b = noBtn.getBoundingClientRect();
+
+      let left = parseFloat(noBtn.style.left || 0);
+      let top  = parseFloat(noBtn.style.top  || 0);
+
+      const maxLeft = rect.width  - b.width  - pad;
+      const maxTop  = rect.height - b.height - pad;
+
+      left = Math.max(pad, Math.min(left, maxLeft));
+      top  = Math.max(pad, Math.min(top,  maxTop));
+
+      noBtn.style.left = left + "px";
+      noBtn.style.top  = top  + "px";
+    }
+
+    function moveNo() {
+      const rect = stage.getBoundingClientRect();
+      const b = noBtn.getBoundingClientRect();
+      const pad = 12;
+
+      const maxLeft = rect.width  - b.width  - pad;
+      const maxTop  = rect.height - b.height - pad;
+
+      noBtn.style.left = pad + Math.random() * maxLeft + "px";
+      noBtn.style.top  = pad + Math.random() * maxTop + "px";
+    }
+
+    noBtn.addEventListener("mouseenter", moveNo);
+    noBtn.addEventListener("mouseover", moveNo);
+    noBtn.addEventListener("pointerdown", e => { e.preventDefault(); moveNo(); });
+    noBtn.addEventListener("click", e => { e.preventDefault(); moveNo(); });
+
+    yesBtn.addEventListener("click", () => {
+      result.style.display = "block";
+      stage.style.display = "none";
+      yesBtn.disabled = true;
+      yesBtn.textContent = "Locked in 😌💘";
+      confettiHearts();
+    });
+
+    function confettiHearts() {
+      const emojis = ["💖","💘","💞","💗","😍","🥰","😘"];
+      for (let i = 0; i < 20; i++) {
+        const s = document.createElement("div");
+        s.className = "floating";
+        s.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        s.style.left = Math.random() * 100 + "vw";
+        s.style.bottom = "-20px";
+        s.style.fontSize = (18 + Math.random() * 26) + "px";
+        s.style.animationDelay = (Math.random() * 0.8) + "s";
+        s.style.animationDuration = (5 + Math.random() * 4) + "s";
+        document.body.appendChild(s);
+        setTimeout(() => s.remove(), 9000);
+      }
+    }
+
+    window.addEventListener("resize", placeNoInitial);
+    placeNoInitial();
+  </script>
+</body>
+</html>
